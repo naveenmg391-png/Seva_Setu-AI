@@ -10,7 +10,10 @@ const devHost =
       : window.location.hostname
     : "127.0.0.1";
 
-const rawApiBase = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
+const rawApiBase = (import.meta.env.VITE_API_BASE_URL || "")
+  .trim()
+  .replace(/\/+$/, "")
+  .replace(/\/api$/i, "");
 const normalizedEnvBase = rawApiBase
   ? /^https?:\/\//i.test(rawApiBase)
     ? rawApiBase

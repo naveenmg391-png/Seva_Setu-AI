@@ -155,11 +155,22 @@ export const AuthPage: React.FC = () => {
         setError(
           tr(
             language,
-            "Cannot reach the backend API at port 8000. Please verify the FastAPI server is running.",
-            "ಪೋರ್ಟ್ 8000 ರಲ್ಲಿ ಬ್ಯಾಕೆಂಡ್ API ಸಂಪರ್ಕ ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
-            "पोर्ट 8000 पर बैकएंड API से संपर्क नहीं हो सका।"
+            "Cannot reach the backend API server. Wait a few seconds if Render is waking up and try again.",
+            "ಬ್ಯಾಕೆಂಡ್ API ಸರ್ವರ್ ಸಂಪರ್ಕ ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಕೆಲವು ಸೆಕೆಂಡುಗಳ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+            "बैकएंड API सर्वर से संपर्क नहीं हो सका। कृपया कुछ सेकंड बाद पुनः प्रयास करें।"
           )
         );
+      } else if (err?.response?.status) {
+        setError(
+          tr(
+            language,
+            `Authentication request failed (HTTP ${err.response.status}). Please verify backend API configuration.`,
+            `ದೃಢೀಕರಣ ವಿನಂತಿ ವಿಫಲವಾಗಿದೆ (HTTP ${err.response.status}).`,
+            `प्रमाणीकरण अनुरोध विफल रहा (HTTP ${err.response.status})।`
+          )
+        );
+      } else if (err instanceof Error && err.message) {
+        setError(err.message);
       } else {
         setError(
           tr(

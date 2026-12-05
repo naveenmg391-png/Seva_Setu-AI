@@ -63,6 +63,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = async (email: string, password: string) => {
     const res = await api.post("/api/auth/login", { email, password });
+    if (!res.data?.access_token) {
+      throw new Error("Unexpected response from API server. Please verify backend API routing.");
+    }
     localStorage.setItem("sevasetu_token", res.data.access_token);
     setToken(res.data.access_token);
     setUser(res.data.user);
@@ -79,6 +82,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     consent_given: boolean;
   }) => {
     const res = await api.post("/api/auth/register", payload);
+    if (!res.data?.access_token) {
+      throw new Error("Unexpected response from API server. Please verify backend API routing.");
+    }
     localStorage.setItem("sevasetu_token", res.data.access_token);
     setToken(res.data.access_token);
     setUser(res.data.user);
