@@ -7,6 +7,16 @@ SEVA SETU AI is a full-stack Agentic AI citizen service intelligence platform fo
 
 ---
 
+## Live Deployment URLs
+
+- **Frontend (Vercel):** https://sevasetu-woad.vercel.app
+- **Backend API (Render):** https://seva-setu-ai.onrender.com
+- **API Health Check:** https://seva-setu-ai.onrender.com/api/health
+- **Interactive API Docs (Swagger):** https://seva-setu-ai.onrender.com/docs
+- **Sample Citizen Demo Login:** `demo@sevasetu.ai` / `DemoCitizen@2026` (seeded automatically on backend startup)
+
+---
+
 ## Core Architecture & Four-Member Team Boundaries
 
 | Team Role | Owned Modules | Key Directories / Files |
