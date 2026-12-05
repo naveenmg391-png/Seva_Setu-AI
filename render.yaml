@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: sevasetu-ai
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: EMAIL_PROVIDER
+        value: brevo
+      - key: EMAIL_API_KEY
+        sync: false
+      - key: EMAIL_FROM_ADDRESS
+        sync: false
+      - key: EMAIL_FROM_NAME
+        value: SevaSetu AI
+      - key: ENABLE_BACKGROUND_SCHEDULER
+        value: "true"
+      - key: FRONTEND_URL
+        fromService:
+          type: web
+          name: sevasetu-ai
+          property: host
+      - key: BACKEND_URL
+        fromService:
+          type: web
+          name: sevasetu-ai
+          property: host
+      - key: CORS_ORIGINS
+        fromService:
+          type: web
+          name: sevasetu-ai
+          property: host
