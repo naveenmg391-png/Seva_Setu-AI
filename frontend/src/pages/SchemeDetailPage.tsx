@@ -17,6 +17,7 @@ import { useAuth } from "../context/AuthContext";
 import { localizeCategory, localizeLevel, localizeSchemeDisplay } from "../i18n/schemeTranslations";
 import { tr } from "../i18n/translations";
 import { SchemeDetail } from "../types";
+import { getSchemeImage } from "../utils/schemeImages";
 
 export const SchemeDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -111,6 +112,7 @@ export const SchemeDetailPage: React.FC = () => {
   }
 
   const loc = localizeSchemeDisplay(scheme.id, language, scheme.name, scheme.benefits);
+  const visual = getSchemeImage(scheme.category, scheme.name);
 
   return (
     <AppShell>
@@ -134,18 +136,24 @@ export const SchemeDetailPage: React.FC = () => {
       {actionMsg && <Alert variant="success">{actionMsg}</Alert>}
       {error && <Alert variant="danger">{error}</Alert>}
 
-      <Card>
-        <CardContent className="space-y-5 p-7">
-          <div className="flex flex-wrap items-center gap-2">
+      <Card className="overflow-hidden">
+        <div className="relative h-48 sm:h-56 w-full overflow-hidden border-b border-[#252C29]/10 bg-[#F6F2E9]">
+          <img src={visual.src} alt={visual.alt} className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#102D26]/65 via-transparent to-transparent" />
+          <div className="absolute bottom-4 left-6 flex flex-wrap items-center gap-2">
             <Badge variant={scheme.government_level === "Central" ? "info" : "teal"}>
               {localizeLevel(scheme.government_level, language)}
             </Badge>
-            <Badge variant="default">{localizeCategory(scheme.category, language)}</Badge>
+            <Badge variant="default" className="bg-white/95">
+              {localizeCategory(scheme.category, language)}
+            </Badge>
             <Badge variant="success">
               <CheckCircle2 className="h-3 w-3" />
               {tr(language, "Verified", "ಪರಿಶೀಲಿತ", "सत्यापित")} {scheme.last_verified_at}
             </Badge>
           </div>
+        </div>
+        <CardContent className="space-y-5 p-7">
 
           <div>
             <h1 className="font-display text-2xl font-semibold text-[#102D26] sm:text-3xl">{loc.name}</h1>

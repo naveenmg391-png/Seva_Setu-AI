@@ -27,6 +27,7 @@ import { Badge, Button, Card, CardContent } from "../components/ui/primitives";
 import { useAuth } from "../context/AuthContext";
 import { t, tr } from "../i18n/translations";
 import { SupportedLanguage } from "../types";
+import { getSchemeImage } from "../utils/schemeImages";
 
 const SERVICE_CATEGORIES = [
   {
@@ -236,8 +237,30 @@ export const LandingPage: React.FC = () => {
                 </span>
               </div>
 
+              {/* Hero Community Welfare Photo */}
+              <div className="mt-4 overflow-hidden rounded-2xl border border-white/12 bg-[#173F35]/40">
+                <div className="relative h-44 sm:h-52 w-full overflow-hidden">
+                  <img
+                    src="/images/hero-welfare-desk.jpg"
+                    alt={tr(
+                      language,
+                      "Indian citizens assisted at a SevaSetu community welfare desk",
+                      "ಸೇವಾ ಸೇತು ನಾಗರಿಕ ಸೇವಾ ಕೇಂದ್ರದಲ್ಲಿ ಸಹಾಯ ಪಡೆಯುತ್ತಿರುವ ನಾಗರಿಕರು",
+                      "सेवा सेतु नागरिक सहायता केंद्र पर सहायता प्राप्त करते नागरिक"
+                    )}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#102D26]/90 via-[#102D26]/55 to-transparent px-4 py-2.5 text-[11px] text-white/95">
+                    <span className="font-medium">
+                      {tr(language, "Community Welfare Desk • Guided Intake", "ನಾಗರಿಕ ಕಲ್ಯಾಣ ಕೇಂದ್ರ • ಮಾರ್ಗದರ್ಶಿತ ನೆರವು", "सामुदायिक कल्याण केंद्र • मार्गदर्शन")}
+                    </span>
+                    <span className="font-mono text-[#E8B95B]">19+ Verified Schemes</span>
+                  </div>
+                </div>
+              </div>
+
               {/* Citizen Context Input */}
-              <div className="mt-5 rounded-2xl border border-white/12 bg-[#173F35]/60 p-4">
+              <div className="mt-4 rounded-2xl border border-white/12 bg-[#173F35]/60 p-4">
                 <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-[#D9E9D9]/75">
                   <span>{tr(language, "Citizen Query", "ನಾಗರಿಕ ವಿನಂತಿ", "नागरिक प्रश्न")}</span>
                   <span>Karnataka • ₹1.5L</span>
@@ -505,20 +528,41 @@ export const LandingPage: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SERVICE_CATEGORIES.map(({ key, name, desc, icon: Icon }) => (
-            <Link
-              key={key}
-              to={`/schemes?category=${encodeURIComponent(key)}`}
-              className="group rounded-2xl border border-[#252C29]/10 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#173F35]/30 hover:shadow-md"
-            >
-              <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#D9E9D9]/70 text-[#173F35] group-hover:bg-[#173F35] group-hover:text-[#E8B95B] transition-colors">
-                <Icon className="h-5 w-5" />
-              </div>
-              <h3 className="mt-3.5 font-display text-base font-semibold text-[#102D26]">{name[language]}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-[#252C29]/70">{desc[language]}</p>
-            </Link>
-          ))}
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {SERVICE_CATEGORIES.map(({ key, name, desc, icon: Icon }) => {
+            const visual = getSchemeImage(key, name.en);
+            return (
+              <Link
+                key={key}
+                to={`/schemes?category=${encodeURIComponent(key)}`}
+                className="group overflow-hidden rounded-2xl border border-[#252C29]/10 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#173F35]/30 hover:shadow-md flex flex-col"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F6F2E9]">
+                  <img
+                    src={visual.src}
+                    alt={visual.alt}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <div className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#102D26]/90 text-[#E8B95B] shadow-xs backdrop-blur-xs">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                </div>
+                <div className="p-4 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className="font-display text-base font-semibold text-[#102D26] group-hover:text-[#173F35]">
+                      {name[language]}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#252C29]/70">{desc[language]}</p>
+                  </div>
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#173F35]">
+                    {tr(language, "Explore domain", "ವಿಭಾಗ ನೋಡಿ", "योजनाएँ देखें")}
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 

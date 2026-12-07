@@ -27,6 +27,7 @@ import { useAuth } from "../context/AuthContext";
 import { localizeCategory, localizeLevel, localizeSchemeDisplay } from "../i18n/schemeTranslations";
 import { tr } from "../i18n/translations";
 import { RecommendationItem, SchemeSummary } from "../types";
+import { getSchemeImage } from "../utils/schemeImages";
 
 const CATEGORIES = [
   "All",
@@ -343,33 +344,44 @@ export const SchemesPage: React.FC = () => {
             const loc = localizeSchemeDisplay(s.id, language, s.name, s.benefits);
             const recStatus = recStatusByScheme.get(s.id);
             const isSaved = !!savedIds[s.id];
+            const visual = getSchemeImage(s.category, s.name);
 
             return (
-              <Card key={s.id} interactive className="flex flex-col justify-between">
+              <Card key={s.id} interactive className="group flex flex-col justify-between overflow-hidden">
+                <Link to={`/schemes/${s.id}`} className="relative block h-44 w-full overflow-hidden border-b border-[#252C29]/10 bg-[#F6F2E9]">
+                  <img
+                    src={visual.src}
+                    alt={visual.alt}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                    <Badge variant={s.government_level === "Central" ? "info" : "teal"} className="shadow-xs backdrop-blur-xs">
+                      {localizeLevel(s.government_level, language)}
+                    </Badge>
+                    <Badge variant="default" className="bg-white/95 shadow-xs backdrop-blur-xs">
+                      {localizeCategory(s.category, language)}
+                    </Badge>
+                  </div>
+                  <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#173F35] shadow-xs backdrop-blur-xs">
+                    <CheckCircle2 className="h-3 w-3" />
+                    {s.last_verified_at}
+                  </span>
+                </Link>
+
                 <CardContent className="flex flex-1 flex-col justify-between space-y-4">
                   <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap gap-1.5">
-                        <Badge variant={s.government_level === "Central" ? "info" : "teal"}>
-                          {localizeLevel(s.government_level, language)}
+                    {recStatus && (
+                      <div>
+                        <Badge variant={recStatus === "PASS" ? "success" : recStatus === "FAIL" ? "danger" : "warning"}>
+                          {recStatus === "PASS"
+                            ? tr(language, "Potentially Eligible", "ಅರ್ಹರಾಗಬಹುದು", "संभावित पात्र")
+                            : recStatus === "FAIL"
+                            ? tr(language, "Not Met", "ಅನರ್ಹ", "अपूर्ण")
+                            : tr(language, "Check Rules", "ಪರಿಶೀಲಿಸಿ", "जांचें")}
                         </Badge>
-                        <Badge variant="default">{localizeCategory(s.category, language)}</Badge>
-                        {recStatus && (
-                          <Badge variant={recStatus === "PASS" ? "success" : recStatus === "FAIL" ? "danger" : "warning"}>
-                            {recStatus === "PASS"
-                              ? tr(language, "Potentially Eligible", "ಅರ್ಹರಾಗಬಹುದು", "संभावित पात्र")
-                              : recStatus === "FAIL"
-                              ? tr(language, "Not Met", "ಅನರ್ಹ", "अपूर्ण")
-                              : tr(language, "Check Rules", "ಪರಿಶೀಲಿಸಿ", "जांचें")}
-                          </Badge>
-                        )}
                       </div>
-
-                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#173F35]">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        {s.last_verified_at}
-                      </span>
-                    </div>
+                    )}
 
                     <div>
                       <Link to={`/schemes/${s.id}`} className="block">

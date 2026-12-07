@@ -31,6 +31,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { localizeSchemeDisplay } from "../i18n/schemeTranslations";
 import { t, tr } from "../i18n/translations";
+import { getSchemeImage } from "../utils/schemeImages";
 
 interface DashboardData {
   user: { id: string; name: string; email: string; preferred_language: string };
@@ -381,58 +382,73 @@ export const DashboardPage: React.FC = () => {
                     </Link>
                   </div>
                 ) : (
-                  data.recommended_schemes.slice(0, 4).map((rec) => {
-                    const loc = localizeSchemeDisplay(
-                      rec.scheme_id,
-                      language,
-                      rec.scheme_name,
-                      rec.benefits
-                    );
-                    return (
-                      <div
-                        key={rec.id}
-                        className="rounded-xl border border-[#252C29]/10 bg-[#F6F2E9]/45 p-4 transition-colors hover:bg-white"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <Link
-                            to={`/schemes/${rec.scheme_id}`}
-                            className="font-display text-sm font-semibold text-[#102D26] hover:text-[#173F35]"
-                          >
-                            {loc.name}
-                          </Link>
-                          <Badge variant={rec.eligibility_status === "PASS" ? "success" : "warning"}>
-                            {rec.eligibility_status === "PASS"
-                              ? tr(language, "Potentially Eligible", "ಅರ್ಹರಾಗಬಹುದು", "संभावित पात्र")
-                              : tr(language, "More Info Needed", "ಮಾಹಿತಿ ಅಗತ್ಯ", "जांच आवश्यक")}
-                          </Badge>
-                        </div>
-                        <p className="mt-1 text-xs text-[#252C29]/75 line-clamp-2">{loc.benefits}</p>
-                        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                          <span className="font-mono text-[#252C29]/55">
-                            {tr(language, "Verified", "ಪರಿಶೀಲಿತ", "सत्यापित")}: {rec.last_verified_at}
-                          </span>
-                          <div className="flex items-center gap-3">
-                            <Link
-                              to={`/guide?scheme=${rec.scheme_id}`}
-                              className="inline-flex items-center gap-1 font-semibold text-[#102D26] hover:underline"
-                            >
-                              <Route className="h-3 w-3 text-[#D98252]" />
-                              {tr(language, "Guide", "ಮಾರ್ಗದರ್ಶಿ", "गाइड")}
+                  <div className="grid gap-3.5 sm:grid-cols-2">
+                    {data.recommended_schemes.slice(0, 4).map((rec) => {
+                      const loc = localizeSchemeDisplay(
+                        rec.scheme_id,
+                        language,
+                        rec.scheme_name,
+                        rec.benefits
+                      );
+                      const visual = getSchemeImage(rec.category, rec.scheme_name);
+                      return (
+                        <div
+                          key={rec.id}
+                          className="group overflow-hidden rounded-xl border border-[#252C29]/10 bg-[#F6F2E9]/45 transition-colors hover:bg-white flex flex-col justify-between"
+                        >
+                          <div>
+                            <Link to={`/schemes/${rec.scheme_id}`} className="relative block h-28 w-full overflow-hidden border-b border-[#252C29]/10">
+                              <img
+                                src={visual.src}
+                                alt={visual.alt}
+                                loading="lazy"
+                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                              <div className="absolute right-2 top-2">
+                                <Badge variant={rec.eligibility_status === "PASS" ? "success" : "warning"} className="shadow-xs backdrop-blur-xs">
+                                  {rec.eligibility_status === "PASS"
+                                    ? tr(language, "Potentially Eligible", "ಅರ್ಹರಾಗಬಹುದು", "संभावित पात्र")
+                                    : tr(language, "More Info Needed", "ಮಾಹಿತಿ ಅಗತ್ಯ", "जांच आवश्यक")}
+                                </Badge>
+                              </div>
                             </Link>
-                            <a
-                              href={rec.application_url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 font-semibold text-[#173F35] hover:underline"
-                            >
-                              {tr(language, "Portal", "ಪೋರ್ಟಲ್", "पोर्टल")}
-                              <ExternalLink className="h-3 w-3" />
-                            </a>
+                            <div className="p-3.5 pb-2">
+                              <Link
+                                to={`/schemes/${rec.scheme_id}`}
+                                className="font-display text-sm font-semibold text-[#102D26] hover:text-[#173F35] line-clamp-1"
+                              >
+                                {loc.name}
+                              </Link>
+                              <p className="mt-1 text-xs text-[#252C29]/75 line-clamp-2">{loc.benefits}</p>
+                            </div>
+                          </div>
+                          <div className="px-3.5 pb-3 pt-1 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <span className="font-mono text-[#252C29]/55">
+                              {tr(language, "Verified", "ಪರಿಶೀಲಿತ", "सत्यापित")}: {rec.last_verified_at}
+                            </span>
+                            <div className="flex items-center gap-3">
+                              <Link
+                                to={`/guide?scheme=${rec.scheme_id}`}
+                                className="inline-flex items-center gap-1 font-semibold text-[#102D26] hover:underline"
+                              >
+                                <Route className="h-3 w-3 text-[#D98252]" />
+                                {tr(language, "Guide", "ಮಾರ್ಗದರ್ಶಿ", "गाइड")}
+                              </Link>
+                              <a
+                                href={rec.application_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 font-semibold text-[#173F35] hover:underline"
+                              >
+                                {tr(language, "Portal", "ಪೋರ್ಟಲ್", "पोर्टल")}
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })
+                      );
+                    })}
+                  </div>
                 )}
               </CardContent>
             </Card>
